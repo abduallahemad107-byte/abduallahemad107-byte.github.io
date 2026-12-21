@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wide World Importers Key Influencers Dashboard</title>
+<meta name="claude:search" content="Multi-page sales dashboard on 26,397 invoice lines from the Wide World Importers sample data, with a key influencers page that shows what raises or lowers profit margin and why almost all loss-making lines come from one product. Pages cover sales, products, customers and sales reps, key influencers, and data quality.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#0d2a45;--mut:#6b819a;--line:#e3ebf3;--r:#6b4fc7;--g:#34b36b;--b:#2a9ad8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:204px;flex:none;background:linear-gradient(170deg,#0b2038 40%,#10394a);color:#dbe7f3;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.drop{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#9a82e8,#6b4fc7);flex:none}
+.brand b{font-size:15px;line-height:1.1}.brand small{display:block;color:#8fb0cc;font-weight:400;font-size:10px;margin-top:2px}
+.tag{font-size:10px;color:#6f93b1;margin:16px 6px 4px}
+nav button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;color:#b7cde0}
+nav button:hover{background:#ffffff14}
+nav button:focus-visible{outline:2px solid #fff}
+nav button.on{background:linear-gradient(90deg,var(--r),#9a82e8 60%,var(--g));color:#fff}
+.foot{margin-top:auto;font-size:10px;color:#6f93b1;line-height:1.5}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800}header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);position:relative}
+.k span{font-size:11px;color:var(--mut);font-weight:600}.k b{display:block;font-size:27px;margin:4px 0 2px;font-weight:800}
+.d{font-size:11px;font-weight:700}.up{color:var(--g)}.dn{color:var(--r)}.d i{font-style:normal;color:var(--mut);font-weight:400}
+.k svg{position:absolute;right:12px;bottom:14px;width:84px;height:34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.c{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-height:250px;display:flex;flex-direction:column}
+.c.w{grid-column:span 2}
+.c h3{margin:0 0 8px;font-size:13px;font-weight:700;padding-left:8px;border-left:3px solid var(--g)}
+.c div{position:relative;flex:1;min-height:190px}
+.ins{background:linear-gradient(150deg,#0b2038,#12485a);color:#fff;border:0;justify-content:center}
+.ins h3{border-color:var(--r);color:#cfe3f3}.ins strong{display:block;font-size:42px;font-weight:800;color:#6be39a;margin:6px 0}
+.ins p{margin:0;font-size:13px;line-height:1.55;color:#d8e6f2}
+.note{margin-top:14px;font-size:11px;color:var(--mut)}
+section{display:none}section.on{display:block}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}.tag,.foot{display:none}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.c.w{grid-column:auto}main{padding:16px}}
+.tall>div{min-height:340px}
+.back{margin-top:auto;color:#cfe3f3;font-size:12px;font-weight:600;text-decoration:none;padding:10px 12px;border:1px solid #ffffff2a;border-radius:9px;text-align:center}.back:hover{background:#ffffff14}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><i class="drop"></i><b>WWI Sales<small>Key Influencers</small></b></div>
+ <div class="tag">Report pages</div>
+ <nav id="nav"></nav>
+ <a class="back" href="../../index.html#projects">Back to portfolio</a>
+</aside>
+<main id="m"></main>
+<script>
+const D={"k":{"rev":19879589,"pr":9923409,"mg":49.9,"inv":8188,"rows":26397,"units":1028670,"neg":566,"negl":-40502,"negr":2.14,"cust0":34.4,"cust0rev":34.0,"nodel":13,"nopr":1},"my":{"2013":[403487,325489,407960,505196,523554,501674,454957,390603,428907,484910,427174,404038],"2014":[479601,403976,555208,514200,557357,390928,574134,415411,475843,513117,477886,485769],"2015":[487318,563337,558636,587258,489133,527369,597782,421268,518785,553495,440976,602496],"2016":[532830,436032,503856,425846,531793,0,0,0,0,0,0,0]},"yr":{"rev":[5257949,5843430,6347853,2430357],"pr":[2637741,2908058,3162082,1215528]},"pkg":{"n":["Bag","Each","Packet","Pair"],"rev":[129134,19240947,351648,157860],"mg":[43.5,49.6,61.5,70.0],"n_":[116,25182,617,482]},"top":{"n":["The Gu red shirt XML tag t-shirt","10 mm Anti static bubble wrap","Air cushion machine","32 mm Anti static bubble wrap","20 mm Anti static bubble wrap","Ride on toy sedan car","20 mm Double sided bubble wrap 50m","32 mm Double sided bubble wrap 50m","10 mm Double sided bubble wrap 50m","Halloween zombie mask"],"rev":[3331800,1357010,1198269,1191370,1074310,895620,790560,769440,605850,595080],"pr":[1943556,674680,478929,636240,539710,330990,673440,364110,282730,-33060],"mg":[58.3,49.7,40.0,53.4,50.2,37.0,85.2,47.3,46.7,-5.6]},"topp":{"n":["The Gu red shirt XML tag t-shirt","10 mm Anti static bubble wrap","20 mm Double sided bubble wrap 50m","32 mm Anti static bubble wrap","20 mm Anti static bubble wrap","Air cushion machine","32 mm Double sided bubble wrap 50m","Ride on toy sedan car"],"pr":[1943556,674680,673440,636240,539710,478929,364110,330990]},"worst":{"n":["Halloween zombie mask","3 kg Courier post bag","Chocolate echidnas 250g","Novelty chilli chocolates 500g","Chocolate frogs 250g"],"pr":[-33060,5272,5381,5727,5837]},"cu":{"n":["Unassigned (key 0)","Customer 273","Customer 102","Customer 281","Customer 398","Customer 384","Customer 186","Customer 399"],"rev":[6768734,355289,344010,343235,328235,327415,321476,316856]},"cu_split":[6768734,13110855],"sp":{"n":["Rep 19","Rep 143","Rep 129","Rep 119","Rep 108","Rep 90","Rep 152","Rep 93","Rep 81","Rep 150"],"rev":[2005041,825194,765169,725203,672607,609463,571891,561965,513178,501540],"top10":39.0,"reps":99,"top1":10.1},"inf":{"n":["Package: Bag","Unit price: $20 to $30","Unit price: $10 to $20","Quantity: 1 to 10","Customer: assigned","Package: Each","Quantity: 61 to 120","Quantity: Over 120","Quantity: 11 to 24","Unit price: Over $100","Customer: unassigned","Quantity: 25 to 60","Unit price: Under $10","Unit price: $30 to $50","Unit price: $50 to $100","Package: Packet","Package: Pair"],"v":[-6.4,-4.7,-3.4,-1.2,-0.4,-0.3,0.1,0.3,0.4,0.6,0.7,1.3,1.5,4.0,4.0,11.6,20.1],"c":[116,2980,9953,14943,17320,25182,4488,1786,1574,2358,9077,3606,4681,6041,384,617,482],"base":49.9},"negq":{"n":["1-10","11-24","25-60","61-120","Over 120"],"v":[0.5,5.9,4.0,5.7,0.0]},"mask":{"l":492,"share":86.9,"loss":-33060,"rate":100.0,"mg":-5.6,"colors":["Light Brown"]},"negp":{"n":["Zombie mask (Light Brown)","Other products"],"v":[492,74]},"lag":{"n":["0","1","2","3","4","5","6","7"],"v":[0,26384,0,0,0,0,0,0],"more":0,"avg":1.0},"neg_y":{"n":["2013","2014","2015","2016"],"v":[1.6,1.8,2.0,4.4]}};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const f=n=>Math.round(n).toLocaleString('en-US'),$=n=>'$'+(Math.abs(n)>=1e6?(n/1e6).toFixed(2)+'M':(Math.abs(n)/1e3).toFixed(0)*Math.sign(n)+'K'),K=D.k,Y=D.yr;
+const T={r:'#6b4fc7',g:'#34b36b',b:'#2a9ad8',l:'#8fd0f0',y:'#f2b33d',p:'#9a82e8',x:'#d6455d'};
+const hb={indexAxis:'y'},dn={cutout:'68%'},nb=(l,d,c)=>[{label:l,data:d,backgroundColor:c,borderRadius:5}];
+const dd=(d,c)=>[{data:d,backgroundColor:c||[T.r,T.b,T.g,T.y,T.p,T.l],borderWidth:0}];
+const ln=(d,c,l)=>({label:l,data:d,borderColor:c,backgroundColor:c+'22',fill:false,tension:.4});
+const sg=a=>a.map(v=>v<0?T.x:T.g),pc=(a,b)=>(a/b-1)*100,ms=D.mask,inf=D.inf;
+const P=[
+{id:'overview',n:'Sales Overview',s:'Invoice lines from January 2013 to May 2016',
+ k:[['Revenue, excl. tax',$(K.rev),pc(Y.rev[2],Y.rev[1]),D.my[2015]],['Profit',$(K.pr),pc(Y.pr[2],Y.pr[1]),D.my[2014]],['Profit margin',K.mg+'%',0,D.my[2013]],['Invoices',f(K.inv),0,D.my[2013]]],
+ c:[['Monthly revenue by year, $','line',M,[ln(D.my[2013],T.l,'2013'),ln(D.my[2014],T.y,'2014'),ln(D.my[2015],T.b,'2015'),ln(D.my[2016].map((v,i)=>i<5?v:null),T.r,'2016')],'w'],
+  ['Revenue by package','doughnut',D.pkg.n,dd(D.pkg.rev),'',dn],
+  ['Revenue and profit by year, $','bar',['2013','2014','2015','2016 (5 mo)'],[{label:'Revenue',data:Y.rev,backgroundColor:T.b,borderRadius:4},{label:'Profit',data:Y.pr,backgroundColor:T.g,borderRadius:4}]],
+  ['Profit margin by package, %','bar',D.pkg.n,nb('',D.pkg.mg,T.r)]],
+ i:['+'+pc(Y.rev[2],Y.rev[1]).toFixed(0)+'%','revenue growth in 2015 over 2014. Margin holds near '+K.mg+'%, and 2016 covers only five months.']},
+{id:'products',n:'Products',s:'Revenue, profit and the one product that loses money',
+ k:[['Top by revenue',D.top.n[0],0,D.my[2013]],['Top by profit',D.topp.n[0],0,D.my[2013]],['Loss-making product',D.worst.n[0],0,D.my[2013]],['Its total loss',$(ms.loss),0,D.my[2013]]],
+ c:[['Top 10 products by revenue, $','bar',D.top.n,nb('',D.top.rev,T.r),'w',hb],
+  ['Top 8 products by profit, $','bar',D.topp.n,nb('',D.topp.pr,T.g),'',hb],
+  ['Margin of the top 10, %','bar',D.top.n.map(n=>n.length>14?n.slice(0,13)+'...':n),[{data:D.top.mg,backgroundColor:sg(D.top.mg),borderRadius:5}]],
+  ['Five lowest-profit products, $','bar',D.worst.n.map(n=>n.length>16?n.slice(0,15)+'...':n),[{data:D.worst.pr,backgroundColor:sg(D.worst.pr),borderRadius:5}],'',hb]],
+ i:[$(ms.loss),ms.l+' lines of the '+ms.l+' sold of the '+D.worst.n[0]+' lose money, at a margin of '+ms.mg+'%. It is the only product with a negative total profit.']},
+{id:'customers',n:'Customers and Sales Reps',s:'Who buys and who sells',
+ k:[['Unassigned revenue',K.cust0rev+'%',0,D.my[2013]],['Sales reps',String(D.sp.reps),0,D.my[2013]],['Top rep share',D.sp.top1+'%',0,D.my[2013]],['Top 10 reps share',D.sp.top10+'%',0,D.my[2013]]],
+ c:[['Revenue by sales rep, top 10, $','bar',D.sp.n,nb('',D.sp.rev,T.r),'w'],
+  ['Revenue by customer type','doughnut',['Unassigned (key 0)','Assigned customers'],dd(D.cu_split,[T.y,T.b]),'',dn],
+  ['Top customers by revenue, $','bar',D.cu.n.filter(n=>!n.includes('Unassigned')),nb('',D.cu.rev.filter((v,i)=>!D.cu.n[i].includes('Unassigned')),T.b),'',hb],
+  ['Rep concentration','doughnut',['Top rep','Next 9 reps','Other '+(D.sp.reps-10)+' reps'],dd([D.sp.top1,+(D.sp.top10-D.sp.top1).toFixed(1),+(100-D.sp.top10).toFixed(1)],[T.r,T.p,T.l]),'',dn]],
+ i:[D.sp.top1+'%','of revenue comes from one rep, nearly four times the next. A third of revenue has no customer assigned, so customer analysis covers only the rest.']},
+{id:'key-influencers',n:'Key Influencers',s:'What raises or lowers profit margin, and what causes losses',
+ k:[['Average margin',K.mg+'%',0,D.my[2013]],['Biggest lift',inf.n[inf.n.length-1].replace('Package: ','')+' package +'+inf.v[inf.v.length-1]+' pts',0,D.my[2013]],['Biggest drag',inf.n[0].replace('Package: ','')+' package '+inf.v[0]+' pts',0,D.my[2013]],['Loss-making lines',f(K.neg)+' ('+K.negr+'%)',0,D.my[2013]]],
+ c:[['What moves margin: points above or below the '+inf.base+'% average','bar',inf.n,[{data:inf.v,backgroundColor:sg(inf.v),borderRadius:4}],'w tall',hb],
+  ['Loss-making lines by product','doughnut',D.negp.n,dd(D.negp.v,[T.x,T.l]),'',dn],
+  ['Loss-making lines by quantity, %','bar',D.negq.n,nb('',D.negq.v,T.y)],
+  ['Loss-making lines by year, %','bar',D.neg_y.n,nb('',D.neg_y.v,T.r)]],
+ i:[ms.share+'%','of loss-making lines are one product, the '+D.worst.n[0]+' (Light Brown). Pair and Packet items earn the best margins, so the mix matters more than price or quantity.']},
+{id:'data-quality',n:'Data Quality',s:'What was checked and what the table cannot tell us',
+ k:[['Rows checked',f(K.rows),0,D.my[2013]],['Missing delivery dates',String(K.nodel),0,D.my[2013]],['Missing profit',String(K.nopr),0,D.my[2013]],['Duplicate rows','0',0,D.my[2013]]],
+ c:[['Days from invoice to delivery','bar',D.lag.n,nb('',D.lag.v,T.g),'w'],
+  ['Customer key assigned','doughnut',['Unassigned (key 0)','Assigned'],dd([K.cust0,100-K.cust0],[T.y,T.b]),'',dn],
+  ['Missing values','bar',['Delivery date','Profit'],nb('',[K.nodel,K.nopr],T.x)],
+  ['Distinct values per key column','bar',['Customers','Sales reps','Stock items','Lineage key'],nb('',[49,99,227,1],T.p),'',hb]],
+ i:['1 day','is the delivery time on every dated row, and the lineage key never changes. So delivery speed cannot explain any result here. The file also has keys only, with no customer or city names.']}
+];
+const cs=getComputedStyle(document.documentElement);
+Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.font.size=10;
+const built={};
+function mk(id,type,labels,sets,o){
+ const many=sets.length>1||type=='doughnut',sc=type=='doughnut'?{}:{x:{grid:{display:false}},y:{grid:{color:cs.getPropertyValue('--line')}}};
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:many,position:'bottom',labels:{boxWidth:10}}},scales:sc};
+ if(o){for(const k in o){if(k=='scales'){for(const a in o.scales)Object.assign(opt.scales[a],o.scales[a])}else opt[k]=o[k]}}
+ Chart.defaults.color=cs.getPropertyValue('--mut');
+ new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:opt});
+}
+function spark(a){const mn=Math.min(...a),mx=Math.max(...a)||1,p=a.map((v,i)=>(i/(a.length-1)*84).toFixed(1)+','+(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)).join(' ');return `<svg viewBox="0 0 84 34"><polyline points="${p}" fill="none" stroke="#34b36b" stroke-width="2"/></svg>`}
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+P.forEach(p=>{
+ nav.insertAdjacentHTML('beforeend',`<button data-id="${p.id}">${p.n}</button>`);
+ m.insertAdjacentHTML('beforeend',`<section id="s-${p.id}"><header><div><h1>${p.n}</h1><p>${p.s}</p></div><span class="pill">Jan 2013 to May 2016</span></header>
+ <div class="kpis">${p.k.map(k=>{const d=+k[2],good=k[0].match(/Loss|Missing|Duplicate/i)?d<0:d>0;return `<div class="k"><span>${k[0]}</span><b style="font-size:${String(k[1]).length>9?20:27}px">${k[1]}</b><div class="d ${good?'up':'dn'}">${d==0?'':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'% <i>2015 vs 2014</i>'}</div>${d==0?"":spark(k[3])}</div>`}).join('')}</div>
+ <div class="grid">${p.c.map((c,j)=>`<div class="c ${c[4]||''}"><h3>${c[0]}</h3><div><canvas id="${p.id}${j}"></canvas></div></div>`).join('')}
+ <div class="c ins"><h3>Key insight</h3><strong>${p.i[0]}</strong><p>${p.i[1]}</p></div></div></section>`);
+});
+function show(id){
+ const p=P.find(x=>x.id==id)||P[0];
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+p.id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id==p.id));
+ if(!built[p.id]){built[p.id]=1;p.c.forEach((c,j)=>mk(p.id+j,c[1],c[2],c[3],c[5]))}
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

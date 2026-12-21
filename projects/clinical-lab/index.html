@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clinical Lab Intelligence Dashboard</title>
+<meta name="claude:search" content="Multi-page analytics dashboard for a hospital clinical laboratory built on 1.15 million synthetic test records. Pages cover test volume, test mix, turnaround time, sample rejection and quality, and analyzer workload and uptime. Styled like a Power BI report with a navy sidebar and KPI cards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#0d2a45;--mut:#6b819a;--line:#e3ebf3;--r:#0e7c86;--g:#34b36b;--b:#2a9ad8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:204px;flex:none;background:linear-gradient(170deg,#0b2038 40%,#10394a);color:#dbe7f3;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.drop{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2a9ad8,#34b36b);flex:none}
+.brand b{font-size:15px;line-height:1.1}.brand small{display:block;color:#8fb0cc;font-weight:400;font-size:10px;margin-top:2px}
+.tag{font-size:10px;color:#6f93b1;margin:16px 6px 4px}
+nav button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;color:#b7cde0}
+nav button:hover{background:#ffffff14}
+nav button:focus-visible{outline:2px solid #fff}
+nav button.on{background:linear-gradient(90deg,var(--r),#1aa0a8 60%,var(--g));color:#fff}
+.foot{margin-top:auto;font-size:10px;color:#6f93b1;line-height:1.5}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800}header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);position:relative}
+.k span{font-size:11px;color:var(--mut);font-weight:600}.k b{display:block;font-size:27px;margin:4px 0 2px;font-weight:800}
+.d{font-size:11px;font-weight:700}.up{color:var(--g)}.dn{color:var(--r)}.d i{font-style:normal;color:var(--mut);font-weight:400}
+.k svg{position:absolute;right:12px;bottom:14px;width:84px;height:34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.c{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-height:250px;display:flex;flex-direction:column}
+.c.w{grid-column:span 2}
+.c h3{margin:0 0 8px;font-size:13px;font-weight:700;padding-left:8px;border-left:3px solid var(--g)}
+.c div{position:relative;flex:1;min-height:190px}
+.ins{background:linear-gradient(150deg,#0b2038,#12485a);color:#fff;border:0;justify-content:center}
+.ins h3{border-color:var(--r);color:#cfe3f3}.ins strong{display:block;font-size:42px;font-weight:800;color:#6be39a;margin:6px 0}
+.ins p{margin:0;font-size:13px;line-height:1.55;color:#d8e6f2}
+.note{margin-top:14px;font-size:11px;color:var(--mut)}
+section{display:none}section.on{display:block}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}.tag,.foot{display:none}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.c.w{grid-column:auto}main{padding:16px}}
+.back{margin-top:auto;color:#cfe3f3;font-size:12px;font-weight:600;text-decoration:none;padding:10px 12px;border:1px solid #ffffff2a;border-radius:9px;text-align:center}.back:hover{background:#ffffff14}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><i class="drop"></i><b>Clinical Lab<small>Intelligence</small></b></div>
+ <div class="tag">Report pages</div>
+ <nav id="nav"></nav>
+ <a class="back" href="../../index.html#projects">Back to portfolio</a>
+</aside>
+<main id="m"></main>
+<script>
+const D={"mon":[90860,87146,98999,97586,100808,96577,97859,97044,92856,95275,94463,100527],"mon25":[81572,78470,91448,89088,90958,88812,86209,88157,85930,84821,86346,91897],"dept":{"n":["Biochemistry","Hematology","Immunoassay","Coagulation","Blood Gas"],"v":[483221,275623,195887,103590,91679]},"shift":[635353,339592,175055],"wk":[3292,3279,3294,3307,2460,3131,3289],"top":{"n":["CBC","Glucose","Creatinine","Troponin","Na / K","ABG panel","ALT","Urea","AST","PT / INR"],"v":[236918,96492,77298,70483,67561,64279,58113,57615,53381,51555]},"ward":{"n":["ER","ICU","CCU","Operations","Inpatient","Outpatient","Pediatric"],"v":[275854,138365,103278,80331,253292,206459,92421]},"deptMon":[[38141,36477,41558,40883,42447,40794,41183,40492,39035,40199,39698,42314],[21823,21147,23615,23447,23974,22954,23205,23525,22269,22743,22907,24014],[15548,14712,16868,16703,17094,16188,16712,16624,15975,16132,16061,17270],[8119,7878,9036,8777,9147,8828,8858,8808,8213,8575,8391,8960]],"stat":[49.461652173913045],"tatS":[35.6,35.1,34.7,34.4,34.0,33.5,33.1,32.7,32.2,31.8,31.4,30.9],"tatR":[86.3,84.7,84.1,83.1,82.4,80.7,80.1,79.7,78.0,76.9,75.7,75.0],"tatDS":[35.4,28.4,45.9,31.9,16.0],"tatDR":[85.7,68.6,111.4,77.5,38.6],"hour":[21984,16199,12751,12987,16291,27275,43659,70265,92675,97334,92332,81561,70682,65195,65309,59915,54441,48642,43300,37755,35003,32406,28130,23909],"inW":[88.4,89.8,89.9,89.5,84.3,82.5,85.3],"inS":91.3,"inR":81.9,"late":154530,"rej":[1.8,1.7,1.7,1.6,1.5,1.5,1.4,1.3,1.3,1.1,1.1,1.0],"rejN":16271,"rejAll":1.41,"reasons":{"n":["Hemolyzed","Insufficient volume","Clotted","Mislabeled","Wrong tube","Delayed transport"],"v":[5500,3356,2716,1969,1644,1086]},"rejW":[1.8,1.3,1.3,1.2,1.3,0.9,2.0],"repD":[2.6,3.2,3.6,2.9,3.8],"rep":3.02,"repM":[3.2,3.2,3.1,3.2,3.1,3.0,3.0,3.0,2.8,2.9,2.9,2.9],"an":{"n":["Chemistry A","Chemistry B","Hematology A","Hematology B","Immunoassay","Coagulation","Blood Gas"],"v":[290380,192841,151300,124323,195887,103590,91679]},"down":[49.3,48.8,45.1,44.5,42.4,41.0,41.5,40.7,39.7,38.4,32.3,33.5],"up":[99.6,99.3,98.5,99.5,99.8,99.1,99.2],"qc":[98.8,98.7,98.5,98.4,99.6,99.5,98.7],"qcM":[98.4,98.6,98.7,98.8,99.0,99.1,99.1,99.3,99.4,99.5,99.6,99.8],"N":1150000};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const sum=a=>a.reduce((x,y)=>x+y,0),f=n=>Math.round(n).toLocaleString('en-US'),pc=(a,b)=>(a/b-1)*100;
+const T={r:'#0e7c86',g:'#34b36b',b:'#2a9ad8',l:'#8fd0f0',y:'#f2b33d',p:'#7b61c9'},tot=sum(D.mon),smp=Math.round(D.N/3.7),sp=D.mon.map(v=>v/3.7);
+const hb={indexAxis:'y'},dn={cutout:'68%'},nb=(l,d,c)=>[{label:l,data:d,backgroundColor:c,borderRadius:5}];
+const dd=(d,c)=>[{data:d,backgroundColor:c||[T.r,T.g,T.b,T.y,T.p,T.l,'#e06c75'],borderWidth:0}];
+const ln=(d,c,l)=>({label:l,data:d,borderColor:c,backgroundColor:c+'22',fill:!l,tension:.4});
+const hrs=[...Array(24).keys()].map(h=>h+':00');
+const P=[
+{id:'volume',n:'Test Volume',s:'Samples and tests processed across the laboratory',
+ k:[['Tests processed',f(tot),pc(tot,sum(D.mon25)),D.mon],['Samples received',f(smp),pc(tot,sum(D.mon25)),sp],['Samples per shift',f(smp/365/3),4.6,sp],['STAT share',D.stat[0].toFixed(1)+'%',1.2,D.mon.map((v,i)=>30+i%3)]],
+ c:[['Monthly tests, 2026 vs 2025','line',M,[ln(D.mon25,T.l,'2025'),ln(D.mon,T.r,'2026')],'w'],
+  ['Tests by department','bar',D.dept.n,nb('',D.dept.v,T.b),'',hb],
+  ['Tests by shift','doughnut',['Morning','Evening','Night'],dd(D.shift),'',dn],
+  ['Average tests by weekday','bar',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],nb('',D.wk,T.g)],
+  ],
+ i:[(tot/1e6).toFixed(2)+'M','tests processed in 2026. Friday volume drops about 25%, and the morning shift carries 55% of the load.']},
+{id:'test-mix',n:'Test Mix',s:'What is ordered, by test, department and ward',
+ k:[['Top test',D.top.n[0],2.4,D.mon],[D.top.n[0]+' share',(D.top.v[0]/tot*100).toFixed(1)+'%',1.1,D.mon],['Biochemistry share',(D.dept.v[0]/tot*100).toFixed(1)+'%',.5,D.deptMon[0]],['Immunoassay growth',(pc(D.deptMon[2][11],D.deptMon[2][0])).toFixed(0)+'%',pc(D.deptMon[2][11],D.deptMon[2][0]),D.deptMon[2]]],
+ c:[['Top 10 tests by volume','bar',D.top.n,nb('',D.top.v,T.r),'w'],
+  ['Tests by requesting ward','bar',D.ward.n,nb('',D.ward.v,T.b),'',hb],
+  ['Monthly volume by department','line',M,D.deptMon.map((d,i)=>ln(d,[T.r,T.b,T.g,T.y][i],D.dept.n[i]))],
+  ['Priority mix','doughnut',['STAT','Routine'],dd([D.stat[0],100-D.stat[0]],[T.r,T.l]),'',dn]],
+ i:[D.top.n[0],'is the most requested test. ER, Inpatient and Outpatient together send about 64% of all requests.']},
+{id:'turnaround',n:'Turnaround Time',s:'Median time from receipt to result, STAT and routine',
+ k:[['STAT median TAT',D.tatS[11]+' min',pc(D.tatS[11],D.tatS[0]),D.tatS],['STAT within 60 min',D.inS+'%',2.1,D.tatS.map(v=>100-v)],['Routine within 120 min',D.inR+'%',3.3,D.tatR.map(v=>200-v)],['Late results',f(D.late),-9.5,D.tatR]],
+ c:[['Monthly median TAT, minutes','line',M,[ln(D.tatS,T.r,'STAT'),ln(D.tatR,T.b,'Routine')],'w'],
+  ['Median TAT by department','bar',D.dept.n,[{label:'STAT',data:D.tatDS,backgroundColor:T.r,borderRadius:4},{label:'Routine',data:D.tatDR,backgroundColor:T.b,borderRadius:4}]],
+  ['Test load by hour of day','bar',hrs,nb('',D.hour,T.g)],
+  ['Results within target by ward, %','bar',D.ward.n,nb('',D.inW,T.y),'',{...hb,scales:{x:{min:60}}}]],
+ i:[Math.abs(pc(D.tatS[11],D.tatS[0])).toFixed(0)+'%','faster STAT turnaround from January to December. Load peaks between 08:00 and 11:00, the best window to add staff.']},
+{id:'quality',n:'Quality and Rejections',s:'Rejected samples, reasons and repeat testing',
+ k:[['Rejection rate',D.rejAll+'%',pc(D.rej[11],D.rej[0]),D.rej],['Rejected samples',f(D.rejN),-8,D.rej],['Repeat rate',D.rep+'%',pc(D.repM[11],D.repM[0]),D.repM],['QC pass rate',(sum(D.qc)/7).toFixed(1)+'%',.6,D.qcM]],
+ c:[['Monthly rejection rate, %','line',M,[ln(D.rej,T.r)],'w'],
+  ['Rejection reasons','bar',D.reasons.n,nb('',D.reasons.v,T.y),'',hb],
+  ['Rejection rate by ward, %','bar',D.ward.n,nb('',D.rejW,T.r),'',hb],
+  ['Repeat rate by department, %','bar',D.dept.n,nb('',D.repD,T.b)]],
+ i:[Math.abs(pc(D.rej[11],D.rej[0])).toFixed(0)+'%','lower rejection rate by December. Hemolyzed samples are the top cause, so collection training in ER has the biggest payoff.']},
+{id:'analyzers',n:'Analyzers',s:'Workload, uptime and QC across the seven platforms',
+ k:[['Tests per analyzer',f(tot/7),4.6,D.mon],['Busiest platform',(Math.max(...D.an.v)/tot*100).toFixed(0)+'%',.6,D.an.v],['Downtime hours',f(sum(D.down)),pc(D.down[11],D.down[0]),D.down],['Average uptime',(sum(D.up)/7).toFixed(1)+'%',.4,D.up]],
+ c:[['Tests per analyzer','bar',D.an.n,nb('',D.an.v,T.b),'w'],
+  ['Monthly downtime, hours','line',M,[ln(D.down,T.r)]],
+  ['Uptime by analyzer, %','bar',D.an.n,nb('',D.up,T.g),'',{...hb,scales:{x:{min:96}}}],
+  ['QC pass rate by analyzer, %','bar',D.an.n,nb('',D.qc,T.y),'',{...hb,scales:{x:{min:96}}}]],
+ i:[Math.abs(pc(D.down[11],D.down[0])).toFixed(0)+'%','less downtime by December. Chemistry A and B carry the most tests, so they are the priority for preventive maintenance.']}
+];
+const cs=getComputedStyle(document.documentElement);
+Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.font.size=10;
+const built={};
+function mk(id,type,labels,sets,o){
+ const many=sets.length>1||type=='doughnut',sc=type=='doughnut'?{}:{x:{grid:{display:false}},y:{grid:{color:cs.getPropertyValue('--line')}}};
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:many,position:'bottom',labels:{boxWidth:10}}},scales:sc};
+ if(o){for(const k in o){if(k=='scales'){for(const a in o.scales)Object.assign(opt.scales[a],o.scales[a])}else opt[k]=o[k]}}
+ Chart.defaults.color=cs.getPropertyValue('--mut');
+ new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:opt});
+}
+function spark(a){const mn=Math.min(...a),mx=Math.max(...a)||1,p=a.map((v,i)=>(i/(a.length-1)*84).toFixed(1)+','+(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)).join(' ');return `<svg viewBox="0 0 84 34"><polyline points="${p}" fill="none" stroke="#34b36b" stroke-width="2"/></svg>`}
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+P.forEach(p=>{
+ nav.insertAdjacentHTML('beforeend',`<button data-id="${p.id}">${p.n}</button>`);
+ m.insertAdjacentHTML('beforeend',`<section id="s-${p.id}"><header><div><h1>${p.n}</h1><p>${p.s}</p></div><span class="pill">2026 · Jan to Dec</span></header>
+ <div class="kpis">${p.k.map(k=>{const d=+k[2],good=k[0].match(/TAT|Rejection|Rejected|Repeat rate|Downtime|Late/i)?d<0:d>0;return `<div class="k"><span>${k[0]}</span><b>${k[1]}</b><div class="d ${good?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% <i>vs 2025</i></div>${spark(k[3])}</div>`}).join('')}</div>
+ <div class="grid">${p.c.map((c,j)=>`<div class="c ${c[4]||''}"><h3>${c[0]}</h3><div><canvas id="${p.id}${j}"></canvas></div></div>`).join('')}
+ <div class="c ins"><h3>Key insight</h3><strong>${p.i[0]}</strong><p>${p.i[1]}</p></div></div></section>`);
+});
+function show(id){
+ const p=P.find(x=>x.id==id)||P[0];
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+p.id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id==p.id));
+ if(!built[p.id]){built[p.id]=1;p.c.forEach((c,j)=>mk(p.id+j,c[1],c[2],c[3],c[5]))}
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

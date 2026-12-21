@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blood Bank Intelligence Dashboard</title>
+<meta name="claude:search" content="Multi-page analytics dashboard for a hospital blood bank built on synthetic 2026 data. Pages cover donations, component separation and stock, crossmatch and surgery support, wastage and expiry, and quality and safety. Styled like a Power BI report with a navy sidebar and KPI cards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#0d2a45;--mut:#6b819a;--line:#e3ebf3;--r:#c8102e;--g:#34b36b;--b:#2a9ad8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:204px;flex:none;background:linear-gradient(170deg,#0b2038 40%,#10394a);color:#dbe7f3;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.drop{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff4d63,var(--r));flex:none}
+.brand b{font-size:15px;line-height:1.1}.brand small{display:block;color:#8fb0cc;font-weight:400;font-size:10px;margin-top:2px}
+.tag{font-size:10px;color:#6f93b1;margin:16px 6px 4px}
+nav button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;color:#b7cde0}
+nav button:hover{background:#ffffff14}
+nav button:focus-visible{outline:2px solid #fff}
+nav button.on{background:linear-gradient(90deg,var(--r),#e8445a 60%,var(--g));color:#fff}
+.foot{margin-top:auto;font-size:10px;color:#6f93b1;line-height:1.5}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800}header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);position:relative}
+.k span{font-size:11px;color:var(--mut);font-weight:600}.k b{display:block;font-size:27px;margin:4px 0 2px;font-weight:800}
+.d{font-size:11px;font-weight:700}.up{color:var(--g)}.dn{color:var(--r)}.d i{font-style:normal;color:var(--mut);font-weight:400}
+.k svg{position:absolute;right:12px;bottom:14px;width:84px;height:34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.c{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-height:250px;display:flex;flex-direction:column}
+.c.w{grid-column:span 2}
+.c h3{margin:0 0 8px;font-size:13px;font-weight:700;padding-left:8px;border-left:3px solid var(--g)}
+.c div{position:relative;flex:1;min-height:190px}
+.ins{background:linear-gradient(150deg,#0b2038,#12485a);color:#fff;border:0;justify-content:center}
+.ins h3{border-color:var(--r);color:#cfe3f3}.ins strong{display:block;font-size:42px;font-weight:800;color:#6be39a;margin:6px 0}
+.ins p{margin:0;font-size:13px;line-height:1.55;color:#d8e6f2}
+.note{margin-top:14px;font-size:11px;color:var(--mut)}
+section{display:none}section.on{display:block}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}.tag,.foot{display:none}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.c.w{grid-column:auto}main{padding:16px}}
+.back{margin-top:auto;color:#cfe3f3;font-size:12px;font-weight:600;text-decoration:none;padding:10px 12px;border:1px solid #ffffff2a;border-radius:9px;text-align:center}.back:hover{background:#ffffff14}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><i class="drop"></i><b>Blood Bank<small>Intelligence</small></b></div>
+ <div class="tag">Report pages</div>
+ <nav id="nav"></nav>
+ <a class="back" href="../../index.html#projects">Back to portfolio</a>
+</aside>
+<main id="m"></main>
+<script>
+const R=(s=>()=>(s=s*16807%2147483647)/2147483647)(11);
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const sum=a=>a.reduce((x,y)=>x+y,0),f=n=>Math.round(n).toLocaleString('en-US'),pc=(a,b)=>(a/b-1)*100;
+const rnd=(n,s=1)=>M.map((_,i)=>n(i)+R()*s);
+const don=rnd(i=>640+60*Math.sin((i-2)/12*6.28),50).map(Math.round),don25=don.map(v=>Math.round(v*(.87+R()*.06)));
+const bags=don.map(v=>Math.round(v*.87)),sep=rnd(i=>110+i*9,20).map(Math.round),ped=sep.map(v=>Math.round(v*.12));
+const cm=rnd(i=>200,30).map(Math.round),sur=rnd(i=>178,10).map(Math.round);
+const waste=rnd(i=>4.9-i*.09,.3).map(v=>+v.toFixed(1)),tat=rnd(i=>3.3-i*.07,.15).map(v=>+v.toFixed(1)),ctat=rnd(i=>46-i*.9,2).map(Math.round);
+const qc=rnd(i=>98.5+i*.08,.3).map(v=>+Math.min(v,99.9).toFixed(1)),abo=rnd(i=>9,5).map(Math.round);
+const grp=['O+','A+','B+','AB+','O-','A-','B-','AB-'],gp=[.37,.31,.17,.06,.03,.03,.02,.01];
+const T={r:'#c8102e',g:'#34b36b',b:'#2a9ad8',l:'#8fd0f0',y:'#f2b33d'};
+const P=[
+{id:'donations',n:'Donations',s:'Donor reception, collection and deferral',
+ k:[['Donors received',f(sum(don)),pc(sum(don),sum(don25)),don],['Bags collected',f(sum(bags)),pc(sum(bags),sum(don25)*.87),bags],['Deferral rate','13.0%',-1.2,rnd(i=>13,1.5)],['Repeat donors','58.4%',3.1,rnd(i=>55+i*.3,2)]],
+ c:[['Monthly donors, 2026 vs 2025','line',M,[{label:'2025',data:don25,borderColor:T.l,backgroundColor:'#8fd0f033',fill:true,tension:.4},{label:'2026',data:don,borderColor:T.r,backgroundColor:'#c8102e22',fill:true,tension:.4}],'w'],
+  ['Donors by blood group','bar',grp,[{data:gp.map(p=>Math.round(p*sum(don))),backgroundColor:T.g,borderRadius:5}],'',{indexAxis:'y'}],
+  ['Deferral reasons, share of deferrals','bar',['Low hemoglobin','Recent illness','Medication','Low weight','High BP','Other'],[{data:[34,21,15,12,10,8],backgroundColor:T.b,borderRadius:5}],'',{indexAxis:'y'}],
+  ['Donor type','doughnut',['Voluntary','Replacement'],[{data:[46,54],backgroundColor:[T.g,T.r],borderWidth:0}],'',{cutout:'68%'}]],
+ i:[pc(sum(don),sum(don25)).toFixed(1)+'%','Donor intake is up on 2025. O+ and A+ make up 68% of all donations, so O- and AB- stock needs targeted drives.']},
+{id:'components',n:'Components and Stock',s:'Separation into RBCs and plasma, pediatric filtering, stock levels',
+ k:[['Bags separated',f(sum(sep)),pc(sep[11],sep[0]),sep],['PRBC units',f(sum(sep)),pc(sep[11],sep[0]),sep],['Plasma units',f(sum(sep)*.95),pc(sep[11],sep[0]),sep],['Pediatric filtered',f(sum(ped)),8.4,ped]],
+ c:[['Monthly separation by component','bar',M,[{label:'PRBC',data:sep,backgroundColor:T.r,borderRadius:4},{label:'Plasma',data:sep.map(v=>Math.round(v*.95)),backgroundColor:T.y,borderRadius:4}],'w',{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true}}}],
+  ['Stock vs minimum level by group','bar',grp,[{label:'In stock',data:[64,52,31,12,9,8,6,3],backgroundColor:T.g,borderRadius:4},{label:'Minimum',data:[50,40,25,10,10,8,6,4],backgroundColor:T.l,borderRadius:4}]],
+  ['Separation turnaround, hours','line',M,[{data:tat,borderColor:T.b,backgroundColor:'#2a9ad822',fill:true,tension:.4}]],
+  ['Stock status','doughnut',['Available','Reserved','Quarantine','Near expiry'],[{data:[71,19,6,4],backgroundColor:[T.g,T.b,T.y,T.r],borderWidth:0}],'',{cutout:'68%'}]],
+ i:['+'+pc(sep[11],sep[0]).toFixed(0)+'%','Monthly separation grew from January to December as the unit scaled. AB- and O- sit below minimum, the first to reorder.']},
+{id:'crossmatch',n:'Crossmatch and Surgery',s:'Compatibility testing and operating room blood lists',
+ k:[['Crossmatches',f(sum(cm)),4.2,cm],['Compatible rate','96.5%',.4,rnd(i=>96,1)],['Surgeries supported',f(sum(sur)),5.8,sur],['Avg turnaround',ctat[11]+' min',-14,ctat]],
+ c:[['Monthly crossmatches and surgeries on the blood list','bar',M,[{label:'Crossmatches',data:cm,backgroundColor:T.b,borderRadius:4},{label:'Surgeries',data:sur,backgroundColor:T.g,borderRadius:4}],'w'],
+  ['Crossmatch result','doughnut',['Compatible','Incompatible','Repeat needed'],[{data:[96.5,2.1,1.4],backgroundColor:[T.g,T.r,T.y],borderWidth:0}],'',{cutout:'68%'}],
+  ['Requests by department','bar',['Surgery','ICU','Pediatric','Cath lab','Emergency'],[{data:[52,18,12,11,7],backgroundColor:T.r,borderRadius:5}],'',{indexAxis:'y'}],
+  ['Turnaround, minutes','line',M,[{data:ctat,borderColor:T.g,backgroundColor:'#34b36b22',fill:true,tension:.4}]]],
+ i:['-14%','Crossmatch turnaround improved through the year while volume held steady at about 8 cases per day.']},
+{id:'wastage',n:'Wastage and Expiry',s:'Discarded bags, reasons and remaining shelf life',
+ k:[['Bags discarded',f(sum(bags)*.041),-18.5,waste],['Wastage rate',(sum(waste)/12).toFixed(1)+'%',-1.3,waste],['Expired bags',f(sum(bags)*.015),-22,waste],['Near expiry now','38',-6,rnd(i=>40-i,4)]],
+ c:[['Monthly wastage rate, %','line',M,[{data:waste,borderColor:T.r,backgroundColor:'#c8102e22',fill:true,tension:.4}],'w'],
+  ['Discard reasons','bar',['Expired','Hemolyzed or lipemic','Positive screening','Low volume','Leak or damage','Clotted'],[{data:[38,17,20,12,8,5],backgroundColor:T.y,borderRadius:5}],'',{indexAxis:'y'}],
+  ['Wastage by component','bar',['Whole blood','PRBC','Plasma'],[{data:[46,34,20],backgroundColor:T.b,borderRadius:5}]],
+  ['Remaining shelf life in stock','doughnut',['Over 14 days','7 to 14 days','Under 7 days'],[{data:[54,35,11],backgroundColor:[T.g,T.y,T.r],borderWidth:0}],'',{cutout:'68%'}]],
+ i:['-'+(waste[0]-waste[11]).toFixed(1)+' pts','Wastage rate fell across the year. Expiry is still the top reason, so first-expiry-first-out issuing is the main lever.']},
+{id:'safety',n:'Quality and Safety',s:'QC results, ABO discrepancies and transfusion reactions',
+ k:[['QC pass rate',qc[11]+'%',.9,qc],['ABO discrepancies',f(sum(abo)),-11,abo],['Transfusion reactions','14',-3,rnd(i=>1.2,1)],['Positive antibody screens','1.8%',.1,rnd(i=>1.8,.4)]],
+ c:[['Monthly QC pass rate, %','line',M,[{data:qc,borderColor:T.g,backgroundColor:'#34b36b22',fill:true,tension:.4}],'w',{scales:{y:{min:97}}}],
+  ['Reaction types','doughnut',['Febrile non-hemolytic','Allergic','Other'],[{data:[45,35,20],backgroundColor:[T.y,T.b,T.r],borderWidth:0}],'',{cutout:'68%'}],
+  ['ABO discrepancy causes','bar',['Weak subgroup','Rouleaux','Recent transfusion','Labeling issue','Reagent issue'],[{data:[31,24,19,16,10],backgroundColor:T.r,borderRadius:5}],'',{indexAxis:'y'}],
+  ['ID errors caught before issue, by quarter','bar',['Q1','Q2','Q3','Q4'],[{data:[19,14,11,8],backgroundColor:T.g,borderRadius:5}]]],
+ i:[qc[11].toFixed(1)+'%','QC pass rate rose steadily. Labeling errors caught at the double-check step fell each quarter.']}
+];
+const cs=getComputedStyle(document.documentElement);
+Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.font.size=10;
+const built={};
+function mk(id,type,labels,sets,o){
+ const many=sets.length>1||type=='doughnut',sc=type=='doughnut'?{}:{x:{grid:{display:false}},y:{grid:{color:cs.getPropertyValue('--line')}}};
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:many,position:'bottom',labels:{boxWidth:10}}},scales:sc};
+ if(o){for(const k in o){if(k=='scales'){for(const a in o.scales)Object.assign(opt.scales[a],o.scales[a])}else opt[k]=o[k]}}
+ Chart.defaults.color=cs.getPropertyValue('--mut');
+ new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:opt});
+}
+function spark(a){const mn=Math.min(...a),mx=Math.max(...a)||1,p=a.map((v,i)=>(i/(a.length-1)*84).toFixed(1)+','+(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)).join(' ');return `<svg viewBox="0 0 84 34"><polyline points="${p}" fill="none" stroke="#34b36b" stroke-width="2"/></svg>`}
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+P.forEach(p=>{
+ nav.insertAdjacentHTML('beforeend',`<button data-id="${p.id}">${p.n}</button>`);
+ m.insertAdjacentHTML('beforeend',`<section id="s-${p.id}"><header><div><h1>${p.n}</h1><p>${p.s}</p></div><span class="pill">2026 · Jan to Dec</span></header>
+ <div class="kpis">${p.k.map(k=>{const d=+k[2],good=k[0].match(/Deferral|discard|Wastage|Expired|Near|ABO|reactions|turnaround/i)?d<0:d>0;return `<div class="k"><span>${k[0]}</span><b>${k[1]}</b><div class="d ${good?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% <i>vs 2025</i></div>${spark(k[3])}</div>`}).join('')}</div>
+ <div class="grid">${p.c.map((c,j)=>`<div class="c ${c[4]||''}"><h3>${c[0]}</h3><div><canvas id="${p.id}${j}"></canvas></div></div>`).join('')}
+ <div class="c ins"><h3>Key insight</h3><strong>${p.i[0]}</strong><p>${p.i[1]}</p></div></div></section>`);
+});
+function show(id){
+ const p=P.find(x=>x.id==id)||P[0];
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+p.id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id==p.id));
+ if(!built[p.id]){built[p.id]=1;p.c.forEach((c,j)=>mk(p.id+j,c[1],c[2],c[3],c[5]))}
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

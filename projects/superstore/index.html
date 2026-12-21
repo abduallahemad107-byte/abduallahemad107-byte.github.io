@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Superstore Sales Intelligence Dashboard</title>
+<meta name="claude:search" content="Multi-page sales analytics dashboard built on the 9,994-row Superstore sample dataset after repairing swapped day and month dates. Pages cover sales overview, products, regions and segments, discounts and shipping, and a data quality page showing the date fix.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#0d2a45;--mut:#6b819a;--line:#e3ebf3;--r:#e8743b;--g:#34b36b;--b:#2a9ad8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:204px;flex:none;background:linear-gradient(170deg,#0b2038 40%,#10394a);color:#dbe7f3;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.drop{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f2a65a,#e8743b);flex:none}
+.brand b{font-size:15px;line-height:1.1}.brand small{display:block;color:#8fb0cc;font-weight:400;font-size:10px;margin-top:2px}
+.tag{font-size:10px;color:#6f93b1;margin:16px 6px 4px}
+nav button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;color:#b7cde0}
+nav button:hover{background:#ffffff14}
+nav button:focus-visible{outline:2px solid #fff}
+nav button.on{background:linear-gradient(90deg,var(--r),#f2a65a 60%,var(--g));color:#fff}
+.foot{margin-top:auto;font-size:10px;color:#6f93b1;line-height:1.5}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800}header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);position:relative}
+.k span{font-size:11px;color:var(--mut);font-weight:600}.k b{display:block;font-size:27px;margin:4px 0 2px;font-weight:800}
+.d{font-size:11px;font-weight:700}.up{color:var(--g)}.dn{color:var(--r)}.d i{font-style:normal;color:var(--mut);font-weight:400}
+.k svg{position:absolute;right:12px;bottom:14px;width:84px;height:34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.c{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-height:250px;display:flex;flex-direction:column}
+.c.w{grid-column:span 2}
+.c h3{margin:0 0 8px;font-size:13px;font-weight:700;padding-left:8px;border-left:3px solid var(--g)}
+.c div{position:relative;flex:1;min-height:190px}
+.ins{background:linear-gradient(150deg,#0b2038,#12485a);color:#fff;border:0;justify-content:center}
+.ins h3{border-color:var(--r);color:#cfe3f3}.ins strong{display:block;font-size:42px;font-weight:800;color:#6be39a;margin:6px 0}
+.ins p{margin:0;font-size:13px;line-height:1.55;color:#d8e6f2}
+.note{margin-top:14px;font-size:11px;color:var(--mut)}
+section{display:none}section.on{display:block}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}.tag,.foot{display:none}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.c.w{grid-column:auto}main{padding:16px}}
+.back{margin-top:auto;color:#cfe3f3;font-size:12px;font-weight:600;text-decoration:none;padding:10px 12px;border:1px solid #ffffff2a;border-radius:9px;text-align:center}.back:hover{background:#ffffff14}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><i class="drop"></i><b>Superstore<small>Sales Intelligence</small></b></div>
+ <div class="tag">Report pages</div>
+ <nav id="nav"></nav>
+ <a class="back" href="../../index.html#projects">Back to portfolio</a>
+</aside>
+<main id="m"></main>
+<script>
+const D={"my":{"2014":[14237,4520,55691,28295,23648,34595,33946,27909,81777,31453,78629,69546],"2015":[18174,11951,38726,34195,30132,24797,28765,36898,64596,31405,75973,74920],"2016":[18542,22979,51716,38750,56988,40345,39262,31115,73410,59688,79350,96999],"2017":[43971,20301,58872,36522,44261,52982,45264,63121,87867,77777,118448,83829]},"mp17":[7140,1614,14752,933,6343,8223,6953,9041,10992,9275,9690,8483],"yr":{"s":[484247,470533,609144,733215],"p":[49544,61619,81795,93439],"o":[969,1038,1315,1687]},"cat":{"n":["Furniture","Office Supplies","Technology"],"s":[741938,719047,836154],"p":[18451,122491,145455]},"seg":{"n":["Consumer","Corporate","Home Office"],"s":[1161339,706146,429653],"p":[134119,91979,60299]},"reg":{"n":["Central","East","South","West"],"s":[501240,678781,391660,725458],"p":[39706,91523,46749,108418]},"st":{"n":["California","New York","Texas","Washington","Pennsylvania","Florida","Illinois","Ohio","Michigan","Virginia"],"v":[457688,310876,170188,138641,116512,89474,80166,78258,76270,70637]},"sc":{"n":["Tables","Bookcases","Supplies","Fasteners","Machines","Labels","Art","Envelopes","Furnishings","Appliances","Storage","Chairs","Binders","Paper","Accessories","Phones","Copiers"],"s":[206966,114818,46674,3024,189239,12486,27119,16476,91705,107532,223844,328449,203413,78479,167380,330007,149528],"p":[-17725,-3473,-1189,950,3385,5546,6528,6964,13059,18138,21279,26590,30222,34054,41937,44516,55618]},"disc":{"n":["No discount","1-20%","21-30%","31-50%","Over 50%"],"p":[320988,100785,-10369,-48448,-76559],"c":[4798,3803,227,310,856],"m":[29.5,11.9,-10.0,-24.8,-119.2]},"ship":{"n":["First Class","Same Day","Second Class","Standard Class"],"o":[787,264,964,2994],"l":[2.2,0.0,3.2,5.0]},"lagd":[519,369,1334,1005,2774,2169,1203,621],"dq":{"bad":1708,"rows":9994,"fixed":5201,"st":[161084,132721,220065,147031,166420,144883,161227,209902,248989,184356,271694,248765],"fx":[94925,59751,205005,137762,155029,152719,147238,159044,307650,200323,352399,325294]},"k":{"s":2297139,"p":286397,"o":5009,"c":793,"q":37873,"ad":15.6,"neg":1871,"avglag":4.0}};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const sum=a=>a.reduce((x,y)=>x+y,0),f=n=>Math.round(n).toLocaleString('en-US'),pc=(a,b)=>(a/b-1)*100,k=n=>'$'+(n>=1e6?(n/1e6).toFixed(2)+'M':(n/1e3).toFixed(0)+'K');
+const T={r:'#e8743b',g:'#34b36b',b:'#2a9ad8',l:'#8fd0f0',y:'#f2b33d',p:'#7b61c9'},K=D.k,Y=D.yr,u=Y.s.length-1;
+const hb={indexAxis:'y'},dn={cutout:'68%'},nb=(l,d,c)=>[{label:l,data:d,backgroundColor:c,borderRadius:5}];
+const dd=(d,c)=>[{data:d,backgroundColor:c||[T.r,T.b,T.g,T.y,T.p,T.l],borderWidth:0}];
+const ln=(d,c,l)=>({label:l,data:d,borderColor:c,backgroundColor:c+'22',fill:!l,tension:.4});
+const sg=(a)=>a.map(v=>v<0?'#d6455d':T.g);
+const P=[
+{id:'overview',n:'Sales Overview',s:'Sales, profit and orders, 2014 to 2017',
+ k:[['Total sales',k(K.s),pc(Y.s[u],Y.s[u-1]),D.my[2017]],['Total profit',k(K.p),pc(Y.p[u],Y.p[u-1]),D.mp17],['Profit margin',(K.p/K.s*100).toFixed(1)+'%',pc(Y.p[u]/Y.s[u],Y.p[u-1]/Y.s[u-1]),D.my[2017].map((v,i)=>D.mp17[i]/(v||1)*100)],['Orders',f(K.o),pc(Y.o[u],Y.o[u-1]),D.my[2017]]],
+ c:[['Monthly sales by year','line',M,[ln(D.my[2014],T.l,'2014'),ln(D.my[2015],T.y,'2015'),ln(D.my[2016],T.b,'2016'),ln(D.my[2017],T.r,'2017')],'w'],
+  ['Sales by category','doughnut',D.cat.n,dd(D.cat.s),'',dn],
+  ['Yearly sales and profit','bar',['2014','2015','2016','2017'],[{label:'Sales',data:Y.s,backgroundColor:T.b,borderRadius:4},{label:'Profit',data:Y.p,backgroundColor:T.g,borderRadius:4}]],
+  ['Sales by segment','bar',D.seg.n,nb('',D.seg.s,T.r),'',hb]],
+ i:['+'+pc(Y.s[u],Y.s[u-1]).toFixed(0)+'%','sales growth in 2017. Profit grew more slowly than sales, so margin slipped. The next pages show why.']},
+{id:'products',n:'Products',s:'Sales and profit by sub-category',
+ k:[['Categories','3',0,D.my[2017]],['Best profit',D.sc.n[D.sc.n.length-1],0,D.sc.p],['Worst profit',D.sc.n[0]+' '+k(D.sc.p[0]).replace('$-','-$'),0,D.sc.p],['Loss-making lines',D.sc.p.filter(v=>v<0).length+' sub-categories',0,D.sc.p]],
+ c:[['Profit by sub-category, $','bar',D.sc.n,[{data:D.sc.p,backgroundColor:sg(D.sc.p),borderRadius:4}],'w'],
+  ['Profit by category','doughnut',D.cat.n,dd(D.cat.p),'',dn],
+  ['Sales by sub-category, top 8','bar',D.sc.n.slice().reverse().sort((a,b)=>D.sc.s[D.sc.n.indexOf(b)]-D.sc.s[D.sc.n.indexOf(a)]).slice(0,8),nb('',D.sc.n.slice().sort((a,b)=>D.sc.s[D.sc.n.indexOf(b)]-D.sc.s[D.sc.n.indexOf(a)]).slice(0,8).map(n=>D.sc.s[D.sc.n.indexOf(n)]),T.b),'',hb],
+  ['Margin by category, %','bar',D.cat.n,nb('',D.cat.p.map((p,i)=>+(p/D.cat.s[i]*100).toFixed(1)),T.g)]],
+ i:[k(D.sc.p[0]).replace('$-','-$'),D.sc.n[0]+' lose money overall. Tables and Bookcases are the biggest drag on Furniture profit.']},
+{id:'regions',n:'Regions and Segments',s:'Where the sales and profit come from',
+ k:[['West sales',k(D.reg.s[D.reg.n.indexOf('West')]),0,D.my[2017]],['Top state',D.st.n[0],0,D.st.v],['Consumer share',(D.seg.s[D.seg.n.indexOf('Consumer')]/K.s*100).toFixed(0)+'%',0,D.my[2016]],['Customers',f(K.c),0,D.my[2015]]],
+ c:[['Top 10 states by sales','bar',D.st.n,nb('',D.st.v,T.b),'w'],
+  ['Sales by region','doughnut',D.reg.n,dd(D.reg.s),'',dn],
+  ['Profit by region, $','bar',D.reg.n,[{data:D.reg.p,backgroundColor:sg(D.reg.p),borderRadius:5}]],
+  ['Profit by segment, $','bar',D.seg.n,[{data:D.seg.p,backgroundColor:T.g,borderRadius:5}],'',hb]],
+ i:[k(Math.max(...D.reg.p)),'profit from the top region, '+D.reg.n[D.reg.p.indexOf(Math.max(...D.reg.p))]+'. Central has the weakest margin despite similar sales.']},
+{id:'discounts',n:'Discounts and Shipping',s:'What discounting does to profit, and delivery times',
+ k:[['Avg discount',K.ad+'%',0,D.my[2017]],['Loss-making lines',f(K.neg),0,D.disc.c],['Avg shipping days',K.avglag+' d',0,D.lagd],['Same-day orders',f(D.ship.o[1]),0,D.ship.o]],
+ c:[['Profit by discount band, $','bar',D.disc.n,[{data:D.disc.p,backgroundColor:sg(D.disc.p),borderRadius:5}],'w'],
+  ['Order lines by discount band','doughnut',D.disc.n,dd(D.disc.c),'',dn],
+  ['Orders by ship mode','bar',D.ship.n,nb('',D.ship.o,T.b),'',hb],
+  ['Average days to ship, by mode','bar',D.ship.n,nb('',D.ship.l,T.y)]],
+ i:['-119%','profit margin on lines discounted over 50%. Anything above a 30% discount loses money, so a discount cap would protect profit.']},
+{id:'data-quality',n:'Data Quality',s:'Date errors found and repaired before analysis',
+ k:[['Ship before order',f(D.dq.bad),0,D.lagd],['Rows with swapped dates',f(D.dq.fixed),0,D.lagd],['After the fix','0',0,D.lagd],['Rows checked',f(D.dq.rows),0,D.lagd]],
+ c:[['Monthly sales: as stored vs repaired dates','line',M,[ln(D.dq.st,T.l,'As stored'),ln(D.dq.fx,T.r,'Repaired')],'w'],
+  ['Days from order to ship, after repair','bar',['0','1','2','3','4','5','6','7'],nb('',D.lagd,T.g)],
+  ['Average days to ship, repaired','bar',D.ship.n,nb('',D.ship.l,T.b),'',hb],
+  ['Rows affected','doughnut',['Swapped and fixed','Already correct'],dd([D.dq.fixed,D.dq.rows-D.dq.fixed],[T.r,T.l]),'',dn]],
+ i:[f(D.dq.bad),'rows had a ship date before the order date. The cause was day and month swapped on dates with a day of 12 or less. After swapping them back, every order ships in 0 to 7 days and monthly trends are correct.']}
+];
+const cs=getComputedStyle(document.documentElement);
+Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.font.size=10;
+const built={};
+function mk(id,type,labels,sets,o){
+ const many=sets.length>1||type=='doughnut',sc=type=='doughnut'?{}:{x:{grid:{display:false}},y:{grid:{color:cs.getPropertyValue('--line')}}};
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:many,position:'bottom',labels:{boxWidth:10}}},scales:sc};
+ if(o){for(const k in o){if(k=='scales'){for(const a in o.scales)Object.assign(opt.scales[a],o.scales[a])}else opt[k]=o[k]}}
+ Chart.defaults.color=cs.getPropertyValue('--mut');
+ new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:opt});
+}
+function spark(a){const mn=Math.min(...a),mx=Math.max(...a)||1,p=a.map((v,i)=>(i/(a.length-1)*84).toFixed(1)+','+(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)).join(' ');return `<svg viewBox="0 0 84 34"><polyline points="${p}" fill="none" stroke="#34b36b" stroke-width="2"/></svg>`}
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+P.forEach(p=>{
+ nav.insertAdjacentHTML('beforeend',`<button data-id="${p.id}">${p.n}</button>`);
+ m.insertAdjacentHTML('beforeend',`<section id="s-${p.id}"><header><div><h1>${p.n}</h1><p>${p.s}</p></div><span class="pill">2014 to 2017</span></header>
+ <div class="kpis">${p.k.map(k=>{const d=+k[2],good=k[0].match(/Loss|Late|Lag|Negative/i)?d<0:d>0;return `<div class="k"><span>${k[0]}</span><b style="font-size:${String(k[1]).length>9?20:27}px">${k[1]}</b><div class="d ${good?'up':'dn'}">${d==0?'':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'% <i>vs 2016</i>'}</div>${d==0?"":spark(k[3])}</div>`}).join('')}</div>
+ <div class="grid">${p.c.map((c,j)=>`<div class="c ${c[4]||''}"><h3>${c[0]}</h3><div><canvas id="${p.id}${j}"></canvas></div></div>`).join('')}
+ <div class="c ins"><h3>Key insight</h3><strong>${p.i[0]}</strong><p>${p.i[1]}</p></div></div></section>`);
+});
+function show(id){
+ const p=P.find(x=>x.id==id)||P[0];
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+p.id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id==p.id));
+ if(!built[p.id]){built[p.id]=1;p.c.forEach((c,j)=>mk(p.id+j,c[1],c[2],c[3],c[5]))}
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

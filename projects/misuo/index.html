@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MISUO Sales and Delivery Dashboard</title>
+<meta name="claude:search" content="Multi-page sales and delivery dashboard for MISUO, an Egyptian furniture company selling beds, sofas and tables through online platforms. Pages cover sales, best-selling products and colors, platforms and payment, delivery performance by area, and a data cleaning log.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--ink:#0d2a45;--mut:#6b819a;--line:#e3ebf3;--r:#b4691f;--g:#34b36b;--b:#2a9ad8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1626;--card:#12263b;--ink:#e8f0f8;--mut:#92a8bf;--line:#223a52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:204px;flex:none;background:linear-gradient(170deg,#0b2038 40%,#10394a);color:#dbe7f3;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.drop{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#d9a35b,#b4691f);flex:none}
+.brand b{font-size:15px;line-height:1.1}.brand small{display:block;color:#8fb0cc;font-weight:400;font-size:10px;margin-top:2px}
+.tag{font-size:10px;color:#6f93b1;margin:16px 6px 4px}
+nav button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;color:#b7cde0}
+nav button:hover{background:#ffffff14}
+nav button:focus-visible{outline:2px solid #fff}
+nav button.on{background:linear-gradient(90deg,var(--r),#d28a3c 60%,var(--g));color:#fff}
+.foot{margin-top:auto;font-size:10px;color:#6f93b1;line-height:1.5}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;font-weight:800}header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);position:relative}
+.k span{font-size:11px;color:var(--mut);font-weight:600}.k b{display:block;font-size:27px;margin:4px 0 2px;font-weight:800}
+.d{font-size:11px;font-weight:700}.up{color:var(--g)}.dn{color:var(--r)}.d i{font-style:normal;color:var(--mut);font-weight:400}
+.k svg{position:absolute;right:12px;bottom:14px;width:84px;height:34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.c{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);min-height:250px;display:flex;flex-direction:column}
+.c.w{grid-column:span 2}
+.c h3{margin:0 0 8px;font-size:13px;font-weight:700;padding-left:8px;border-left:3px solid var(--g)}
+.c div{position:relative;flex:1;min-height:190px}
+.ins{background:linear-gradient(150deg,#0b2038,#12485a);color:#fff;border:0;justify-content:center}
+.ins h3{border-color:var(--r);color:#cfe3f3}.ins strong{display:block;font-size:42px;font-weight:800;color:#6be39a;margin:6px 0}
+.ins p{margin:0;font-size:13px;line-height:1.55;color:#d8e6f2}
+.note{margin-top:14px;font-size:11px;color:var(--mut)}
+section{display:none}section.on{display:block}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}.tag,.foot{display:none}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.c.w{grid-column:auto}main{padding:16px}}
+.back{margin-top:auto;color:#cfe3f3;font-size:12px;font-weight:600;text-decoration:none;padding:10px 12px;border:1px solid #ffffff2a;border-radius:9px;text-align:center}.back:hover{background:#ffffff14}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><i class="drop"></i><b>MISUO<small>Sales and Delivery</small></b></div>
+ <div class="tag">Report pages</div>
+ <nav id="nav"></nav>
+ <a class="back" href="../../index.html#projects">Back to portfolio</a>
+</aside>
+<main id="m"></main>
+<script>
+const D={"k":{"rs":1011481,"bk":1282886,"o":126,"dl":101,"aov":10115,"succ":80.2,"ot":45.8,"n_ok":96,"canc":11.9,"delay":5.6,"lead":19.4},"m":{"n":["Jul","Aug","Sep","Oct","Nov","Dec"],"o":[3,8,65,22,20,7],"s":[20320,76420,527234,191939,136659,58909]},"pl":{"n":["Homzmart","Chic Homes","Oscar Rattan","Taki","Suez branch","Facebook","Home orders","Kemet"],"o":[78,16,13,9,4,3,2,1],"s":[656211,175087,60187,61800,23145,18000,9655,7396],"a":[11122,12506,5016,8829,7715,9000,4828,7396]},"ty":{"n":["Beds","Sofas","Tables","Chairs","Corner sofas","Chaise longues"],"o":[88,18,17,1,1,1],"s":[671343,219235,89603,9300,22000,0],"a":[9324,13702,8960,9300,22000,0]},"nm":{"n":["Kifing","King","Virginia","Noval","Spanish","Fantastic","Mechanism","Arvel"],"o":[21,14,13,12,9,3,3,2]},"cl":{"n":["Black","White","Gray","Multicolor","Blue","Other","Gold","Purple"],"o":[44,35,6,4,3,3,2,2]},"st":{"n":["Delivered","Cancelled","Failed or rejected","Unknown","Returned","In production"],"o":[101,15,4,4,1,1]},"late":{"n":["On time or early","1 to 7 days late","8 to 14 days late","Over 14 days late"],"o":[44,39,8,5]},"ar":{"n":["Cairo","Giza","Warehouse (company)","Suez","Other","Alexandria","Red Sea","North Coast"],"o":[55,23,13,8,8,5,3,2]},"pay":{"n":["Prepaid","Not recorded","Company account"],"o":[63,49,14]},"rawst":{"n":["Delivered","Delivered (typo)","Cancelled (spelling 1)","Cancelled (spelling 2)","Blank","Failed delivery","Returned","In production (typo)","Cancelled (spelling 3)","Rejected"],"o":[82,19,8,6,4,3,1,1,1,1]},"cl_":{"rows":126,"rawst":10,"cleanst":6,"rawpl":10,"cleanpl":8,"txtprice":3,"txtdate":8,"paynum":44,"shift":5,"outl":1,"mob":123,"aggr":0}};
+const sum=a=>a.reduce((x,y)=>x+y,0),f=n=>Math.round(n).toLocaleString('en-US'),E=n=>'EGP '+(n>=1e6?(n/1e6).toFixed(2)+'M':(n/1e3).toFixed(0)+'K'),K=D.k,C=D.cl_;
+const T={r:'#b4691f',g:'#34b36b',b:'#2a9ad8',l:'#8fd0f0',y:'#f2b33d',p:'#7b61c9',x:'#d6455d'};
+const hb={indexAxis:'y'},dn={cutout:'68%'},nb=(l,d,c)=>[{label:l,data:d,backgroundColor:c,borderRadius:5}];
+const dd=(d,c)=>[{data:d,backgroundColor:c||[T.r,T.b,T.g,T.y,T.p,T.l,T.x],borderWidth:0}];
+const sp=a=>a.slice();
+const P=[
+{id:'sales',n:'Sales Overview',s:'Orders and realized sales, July to December 2024',
+ k:[['Realized sales',E(K.rs),0,D.m.s],['Orders placed',f(K.o),0,D.m.o],['Average order value','EGP '+f(K.aov),0,D.m.s],['Delivery success',K.succ+'%',0,D.m.o]],
+ c:[['Orders by month','bar',D.m.n,[{label:'Orders',data:D.m.o,backgroundColor:T.r,borderRadius:5}],'w'],
+  ['Sales by product type','doughnut',D.ty.n.filter((n,i)=>D.ty.s[i]>0),dd(D.ty.s.filter(v=>v>0)),'',dn],
+  ['Realized sales by month, EGP','bar',D.m.n,nb('',D.m.s,T.g)],
+  ['Average price by type, EGP','bar',D.ty.n.slice(0,3),nb('',D.ty.a.slice(0,3),T.b),'',hb]],
+ i:[E(K.rs),'in realized sales from '+K.dl+' delivered orders. Booked value was '+E(K.bk)+', so cancelled and failed orders cost about '+E(K.bk-K.rs)+'.']},
+{id:'products',n:'Products',s:'Best sellers by model, type and color',
+ k:[['Best seller',D.nm.n[0],0,D.nm.o],['Best color',D.cl.n[0],0,D.cl.o],['Beds share',(D.ty.o[0]/K.o*100).toFixed(0)+'%',0,D.ty.o],['Models sold',String(D.nm.n.length)+'+',0,D.nm.o]],
+ c:[['Top models by orders','bar',D.nm.n,nb('',D.nm.o,T.r),'w'],
+  ['Orders by product type','doughnut',D.ty.n.slice(0,3),dd(D.ty.o.slice(0,3)),'',dn],
+  ['Most sold metal color','bar',D.cl.n,nb('',D.cl.o,T.b),'',hb],
+  ['Realized sales by type, EGP','bar',D.ty.n.slice(0,3),nb('',D.ty.s.slice(0,3),T.g)]],
+ i:[D.nm.n[0],'is the best-selling model with '+D.nm.o[0]+' orders, and '+D.cl.n[0].toLowerCase()+' is the most popular color. Beds are '+(D.ty.o[0]/K.o*100).toFixed(0)+'% of all orders.']},
+{id:'platforms',n:'Platforms and Customers',s:'Where orders come from and how customers pay',
+ k:[['Platforms',String(D.pl.n.length),0,D.pl.o],['Top platform',D.pl.n[0],0,D.pl.o],['Top platform share',(D.pl.o[0]/K.o*100).toFixed(0)+'%',0,D.pl.o],['Company-account orders',String(D.pay.o[D.pay.n.indexOf('Company account')]),0,D.pay.o]],
+ c:[['Orders by platform','bar',D.pl.n,nb('',D.pl.o,T.r),'w'],
+  ['Payment method','doughnut',D.pay.n,dd(D.pay.o),'',dn],
+  ['Realized sales by platform, EGP','bar',D.pl.n.slice(0,5),nb('',D.pl.s.slice(0,5),T.g),'',hb],
+  ['Average order value by platform, EGP','bar',D.pl.n.slice(0,5),nb('',D.pl.a.slice(0,5),T.y)]],
+ i:[(D.pl.o[0]/K.o*100).toFixed(0)+'%',D.pl.n[0]+' brings most of the orders, which is a dependency risk. Chic Homes has the highest average order value.']},
+{id:'delivery',n:'Delivery and Areas',s:'On-time delivery, status breakdown and orders by area',
+ k:[['On-time delivery',K.ot+'%',0,D.late.o],['Avg delay when late',K.delay+' days',0,D.late.o],['Cancelled orders',K.canc+'%',0,D.st.o],['Top area',D.ar.n[0],0,D.ar.o]],
+ c:[['Delivery status','doughnut',D.st.n,dd(D.st.o,[T.g,T.x,T.y,T.l,T.p,T.b]),'',dn],
+  ['Delivery timing, delivered orders','bar',D.late.n,[{data:D.late.o,backgroundColor:[T.g,T.y,T.r,T.x],borderRadius:5}],'w'],
+  ['Orders by area','bar',D.ar.n,nb('',D.ar.o,T.b),'',hb],
+  ['Orders by status','bar',D.st.n,nb('',D.st.o,T.p),'',hb]],
+ i:[K.ot+'%','of delivered orders arrived on or before the promised date. Most late orders were under a week late, so tighter delivery estimates would fix most of it.']},
+{id:'data-cleaning',n:'Data Cleaning',s:'Problems found in the raw sheet and how they were fixed',
+ k:[['Rows checked',f(C.rows),0,D.m.o],['Status spellings',C.rawst+' to '+C.cleanst,0,D.m.o],['Platform spellings',C.rawpl+' to '+C.cleanpl,0,D.m.o],['Text prices parsed',String(C.txtprice),0,D.m.o]],
+ c:[['Raw status values before cleaning','bar',D.rawst.n,nb('',D.rawst.o,T.r),'w',hb],
+  ['Status after cleaning','doughnut',D.st.n,dd(D.st.o,[T.g,T.x,T.y,T.l,T.p,T.b]),'',dn],
+  ['Records fixed, by issue','bar',['Payment column held amounts','Order dates as text','Text prices','Shifted rows','Date outlier removed'],nb('',[C.paynum,C.txtdate,C.txtprice,C.shift,C.outl],T.b),'',hb],
+  ['Phone numbers recorded','doughnut',['Empty','Recorded'],dd([C.mob,C.rows-C.mob],[T.l,T.g]),'',dn]],
+ i:[String(C.rawst)+' to '+String(C.cleanst),'status spellings merged, including typos that mislabeled delivered orders. Customer names and phones are not used or published in this dashboard.']}
+];
+const cs=getComputedStyle(document.documentElement);
+Chart.defaults.font.family='"Plus Jakarta Sans",system-ui,sans-serif';Chart.defaults.font.size=10;
+const built={};
+function mk(id,type,labels,sets,o){
+ const many=sets.length>1||type=='doughnut',sc=type=='doughnut'?{}:{x:{grid:{display:false}},y:{grid:{color:cs.getPropertyValue('--line')}}};
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:many,position:'bottom',labels:{boxWidth:10}}},scales:sc};
+ if(o){for(const k in o){if(k=='scales'){for(const a in o.scales)Object.assign(opt.scales[a],o.scales[a])}else opt[k]=o[k]}}
+ Chart.defaults.color=cs.getPropertyValue('--mut');
+ new Chart(document.getElementById(id),{type,data:{labels,datasets:sets},options:opt});
+}
+function spark(a){const mn=Math.min(...a),mx=Math.max(...a)||1,p=a.map((v,i)=>(i/(a.length-1)*84).toFixed(1)+','+(32-(v-mn)/((mx-mn)||1)*28).toFixed(1)).join(' ');return `<svg viewBox="0 0 84 34"><polyline points="${p}" fill="none" stroke="#34b36b" stroke-width="2"/></svg>`}
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+P.forEach(p=>{
+ nav.insertAdjacentHTML('beforeend',`<button data-id="${p.id}">${p.n}</button>`);
+ m.insertAdjacentHTML('beforeend',`<section id="s-${p.id}"><header><div><h1>${p.n}</h1><p>${p.s}</p></div><span class="pill">Jul to Dec 2024</span></header>
+ <div class="kpis">${p.k.map(k=>{const d=+k[2],good=k[0].match(/Cancelled|Late/i)?d<0:d>0;return `<div class="k"><span>${k[0]}</span><b style="font-size:${String(k[1]).length>9?20:27}px">${k[1]}</b><div class="d ${good?'up':'dn'}">${d==0?'':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%'}</div>${d==0?"":spark(k[3])}</div>`}).join('')}</div>
+ <div class="grid">${p.c.map((c,j)=>`<div class="c ${c[4]||''}"><h3>${c[0]}</h3><div><canvas id="${p.id}${j}"></canvas></div></div>`).join('')}
+ <div class="c ins"><h3>Key insight</h3><strong>${p.i[0]}</strong><p>${p.i[1]}</p></div></div></section>`);
+});
+function show(id){
+ const p=P.find(x=>x.id==id)||P[0];
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+p.id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id==p.id));
+ if(!built[p.id]){built[p.id]=1;p.c.forEach((c,j)=>mk(p.id+j,c[1],c[2],c[3],c[5]))}
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
